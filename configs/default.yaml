@@ -5,21 +5,18 @@ signal:
   main_bandpass_hz: [25, 400]
 cycle_prior:
   heart_rate_search_bpm: [40, 180]
-  s1s2_window_ms: 80  # half-width on each side, 321 samples including the center
-  template_mode: mean  # the non-median branch trims 20% per tail (rounded down)
+  s1s2_window_ms: 80
+  template_mode: mean
   min_s1_anchors: 4
 residual_reinjection:
   band_hz: [80, 350]
   sub_bands_hz: [[80, 140], [140, 220], [220, 350]]
   phase_bins: 256
-  phase_score: multiplicative
-  phase_score_smoothing_bins: 9
   evidence_quantiles: [0.1, 0.9]
   alpha_max: 0.85
   max_added_rms_ratio: 0.50
 fusion:
   weight: candidate_discrepancy_power_ratio
-  weight_scope: recording
   gate_floor: 0.30
 evaluation:
   min_duration_sec: 4.0

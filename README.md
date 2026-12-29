@@ -53,51 +53,49 @@
 
 ## ✨ Introduction
 
-Breathing, speech and friction can mask quieter parts of a phonocardiogram
-(PCG) even after band-pass filtering. **Adaptive Cycle-Prior Denoising (ACPD)**
-uses the tendency of heart sounds to recur at similar phases of each cardiac
-cycle. It estimates those cycles from a single noisy recording and selectively
-adds recurring detail back to an S1/S2 template. Inference requires no
-training data, learned weights or external segmenter.
+<div align="justify">
+
+Heart-sound (PCG) recordings collected outside quiet clinical rooms are routinely corrupted by breathing, speech, friction, and ambient noise, which overlaps the heart-sound band and often masks the low-amplitude detail (murmurs, extra sounds) that clinicians rely on. Classical filters struggle to remove such band-overlapping noise without eroding heart-sound detail, while supervised deep denoisers need clean targets and large labelled corpora and can degrade across acquisition devices.
+
+**Adaptive Cycle-Prior Denoising (ACPD)** is a signal-processing method built on one observation: a heart sound repeats quasi-periodically with the cardiac cycle, whereas exogenous noise does not. ACPD estimates the recording's own cyclic structure and uses it as a prior to separate heart-sound-related content from dispersed noise — **selectively recovering the low-amplitude in-band detail masked under strong noise** instead of treating every non-template component as noise.
+
+</div>
+
+<p align="center">
+  <img src="method_overview.png" width="100%">
+  <br><em>The ACPD pipeline: a self-anchored cyclostationary skeleton, cycle-consistent residual reinjection, and confidence-modulated output synthesis.</em>
+</p>
+
+**Highlights**
+
+- ❤️ **Cycle-consistency prior** distinguishes heart-sound residuals from dispersed noise.
+- 🔬 **Detail recovery** — restores low-amplitude in-band structure (including murmur-like components) masked under strong noise.
+- 🛡️ **Diagnostic-aware** — protects S1/S2-active regions and systolic/diastolic activity.
+- 🔁 **Deterministic** — same input produces the same output; no learned weights or training data.
 
 ---
 
 ## 🧠 Method
 
-```mermaid
-flowchart TD
-    A["Noisy PCG · 2 kHz · 25–400 Hz"] --> B["S1/S2 anchors and trimmed-mean template"]
-    A --> C["Align 80–350 Hz residuals by cardiac phase"]
-    B --> C
-    C --> D["Combine phase score and sub-band evidence"]
-    B --> E["Template + gated residual"]
-    D --> E
-    A --> F["Blend input and candidate · one weight per recording"]
-    E --> F
-    F --> G["Time-varying gate from anchors and envelope"]
-    G --> H["Denoised PCG"]
-```
+<div align="justify">
 
-1. **Template.** Align segments extending 80 ms on either side of each
-   estimated S1/S2 anchor and take a trimmed mean across cycles.
-2. **Residual reinjection.** Modulate phase energy by cross-cycle support,
-   sign coherence and adjacent-cycle stability. Combine the resulting score
-   with sub-band consistency to control how much residual detail to restore.
-3. **Output synthesis.** A single weight blends the candidate with the
-   band-limited input. A separate gate varies over time.
+A noisy recording is resampled and band-pass filtered, then passes through three modules:
 
-The [implementation equations](docs/VERSIONS.md#adaptive-phase-score-and-fusion)
-give the multiplicative phase score used for the main results and explain how
-it differs from the equal-weight expression in the initial manuscript.
+**(1) Self-anchored cyclostationary skeleton.** Coarse S1/S2 anchors are estimated from the noisy signal itself, and a conservative main heart-sound skeleton is reconstructed by a cross-cycle trimmed mean.
+
+**(2) Cycle-consistent residual reinjection.** The template residual is mapped into a normalized cardiac-cycle phase space, where phase energy, sign coherence, cross-cycle support, and sub-band consistency gate the backfilling of residuals that recur across cycles.
+
+**(3) Confidence-modulated output synthesis.** A Wiener-type convex combination of the candidate and the band-limited input, followed by a phase-aware gate that protects diagnostically active regions.
+
+If reliable cardiac anchors cannot be found (e.g. severe arrhythmia, very short or very noisy input), ACPD gracefully falls back to the band-limited signal.
+
+</div>
 
 ---
 
 ## 📦 Datasets
 
-The repository includes aggregate plot values. Audio, individual ratings
-and training data are excluded. To evaluate ACPD, obtain the recordings
-from their [original distributors](docs/DATASETS.md) under the applicable
-licenses. For inference, supply your own WAV file.
+This repository ships **no data**. The method needs only your own `.wav` recordings at inference time. The paper's evaluation uses public PCG datasets (PhysioNet/CinC 2016, PASCAL Archive, CirCor DigiScope 2022, Yaseen2018/OAHS) and external noise sources (ICBHI 2017, DEMAND, ARCA23K). Please obtain each dataset from its **official source** under its own license and cite the original dataset papers; they are **not** redistributed here.
 
 ---
 
@@ -163,9 +161,6 @@ python scripts/evaluate.py --data-root data/reference_wavs --noise-manifest data
 
 # Cumulative template / reinjection / fusion / final-gate ablation
 python scripts/reproduce_results.py --experiment ablation --data-root data/reference_wavs --output-dir outputs/ablation
-
-# Apply the Table II synthetic schedule to your recordings (13 scenarios × 3 seeds)
-python scripts/reproduce_results.py --experiment synthetic_noise --table-ii --data-root data/reference_wavs --output-dir outputs/table_ii_synthetic
 ```
 
 Outputs include mixture-level metrics, recording-level means, per-dataset and
@@ -184,11 +179,11 @@ are outside this algorithm release.
 
 ## 📊 Results
 
-### Objective evaluation · Table II
+<div align="justify">
 
-Each original recording contributes one mean within its dataset. Both
-conditions use controlled additive mixtures. The real-noise condition
-adds separately recorded sounds to the reference PCGs.
+Denoising performance in the JBHI main table (recording-level means):
+
+</div>
 
 <div align="center">
 
@@ -201,33 +196,21 @@ adds separately recorded sounds to the reference PCGs.
 
 </div>
 
-The [archived ACPD results](docs/VERSIONS.md#recording-counts-and-aggregation)
-cover 3,240 PhysioNet and 78 PASCAL recording IDs. The initial manuscript
-lists 2,740 PhysioNet candidates. The released schedule recreates the noise
-conditions on the records you provide. It does not select a training or test split.
+<p align="center">
+  <img src="dsnr_curve.png" width="70%">
+  <br><em>ΔSNR versus input SNR across methods (synthetic noise).</em>
+</p>
 
-### Synthetic noise by input SNR · Figure 5
+<p align="center">
+  <img src="listening_experiment.png" width="88%">
+  <br><em>Physician subjective listening assessment under real recorded-noise mixtures.</em>
+</p>
 
-![Mean ΔSNR for six methods. SS-hybrid leads on AWGN and ACPD leads on APGN.](assets/dsnr_curve.png)
+<div align="justify">
 
-The [60 plotted means](assets/fig_dsnr_curve.csv) cover five input levels
-for each noise family. The ten ACPD points pool both datasets and average
-to **7.042 dB**. The ACPD synthetic row in Table II also includes three
-additional pink-noise conditions at −6, −3 and 0 dB. See the
-[scenario and seed details](docs/REPRODUCIBILITY.md#table-ii-schedules).
+Full per-method comparison against signal-processing and deep baselines, with ablations, is in the paper. These historical results are not recomputed by installation.
 
-### Physician listening study · Figure 6e and Table V
-
-![ACPD received 220 of 300 choices, LU-Net 50, SS-hybrid 23 and raw noisy 7.](assets/listening_preferences.svg)
-
-Three physicians each reviewed 100 clips in a single-blind study. They
-selected ACPD in **220 of 300 forced choices (73.3%)**. Its mean composite
-rating was **3.56 ± 1.03 out of 5** (mean ± SD). These outcomes measure
-listening preference and subjective quality. Diagnostic accuracy was not
-evaluated.
-
-To regenerate the two plots from the aggregate values, run
-`python scripts/plot_dsnr_curve.py` and `python scripts/plot_listening_preferences.py`.
+</div>
 
 ---
 

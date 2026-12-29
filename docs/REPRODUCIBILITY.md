@@ -20,50 +20,11 @@ resolve from the manifest's directory. Duplicate `(dataset, record_id)` entries
 are rejected. The script uses precisely the selected files and does not infer
 train/evaluation splits from a directory name.
 
-The evaluation script uses mono audio at 2 kHz, removes the mean, applies
-a 25–400 Hz band-pass and divides by the 99th percentile of absolute
-amplitude when that percentile exceeds `1e-8`. It keeps the
-full recording. It skips recordings shorter than 4 seconds by default.
-There is no additional band-pass on the outputs at scoring time.
-
-## Table II schedules
-
-Use `--table-ii` with the default adaptive version to apply the archived
-ACPD noise conditions and seeds to your own recordings. The commands
-use separate output directories. Supply the manifests described below
-or use `--data-root` in place of `--record-manifest` for a single dataset.
-
-```bash
-python scripts/reproduce_results.py --experiment synthetic_noise --table-ii --record-manifest data/records.csv --output-dir outputs/table_ii_synthetic
-python scripts/reproduce_results.py --experiment real_noise --table-ii --record-manifest data/records.csv --noise-manifest data/noise_manifests/noise_manifest.csv --output-dir outputs/table_ii_real
-```
-
-The [schedule](../configs/table_ii.yaml) uses seeds 20260515, 20260516
-and 20260517. Each input recording contributes the following scenarios.
-
-| Noise | Input SNR (dB) | Scenarios per seed |
-| --- | --- | ---: |
-| AWGN | −6, −3, 0, 3, 6 | 5 |
-| APGN | −6, −3, 0, 3, 6 | 5 |
-| Additional pink noise | −6, −3, 0 | 3 |
-| Recorded respiratory noise | −6, 0, 6 | 3 |
-| Ambient, speech, cough and crumpling | 0 each | 4 |
-
-The synthetic run produces 39 observations per complete record and the
-real-noise run produces 21. The `pink` and `apgn` labels use the same
-generator. Their distinct labels enter the random seed, so the extra
-three conditions give the lower SNRs more weight. The ACPD points in
-[Figure 5](../assets/fig_dsnr_curve.csv) use only `awgn` and `apgn`.
-
-Use `overall_metrics.csv` for the dataset means and `aggregate_metrics.csv`
-for individual scenarios. Check `n_records` against the intended cohort.
-The flag only selects a schedule. It does not retrieve the original files,
-choose record IDs or hold out training data. See the [historical counts
-and aggregation](VERSIONS.md#recording-counts-and-aggregation).
-
-Without `--table-ii` the dispatcher retains the original one-seed example
-sweeps. The flag is unavailable for `fixed` and `ablation` because the
-historical mapping here applies to the ACPD main row only.
+References undergo the original research preprocessing: mono conversion,
+resampling to 2 kHz, mean removal, active-region cropping, 25-400 Hz band-pass
+and amplitude-quantile normalization. No evaluation-only band-pass is applied
+to method outputs. Recordings shorter than 4 seconds after preprocessing are
+excluded by default.
 
 ## Synthetic noise
 
