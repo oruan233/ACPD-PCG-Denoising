@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Document the multiplicative phase score, template half-width and
+  recording-level fusion weight used by the released adaptive method.
+- Add an opt-in `--table-ii` scenario and seed schedule for the ACPD objective
+  experiments. The denoiser and the default evaluation sweeps are unchanged.
+- Separate dataset means from pooled results and document the recording
+  count discrepancy. Regenerate the six-method curves and physician
+  preference chart from aggregate values.
+
 ## 0.2.0 — 2026-10-06
 
 - Release the complete ACPD algorithm with data-adaptive `adaptive_full` as the

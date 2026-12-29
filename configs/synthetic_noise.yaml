@@ -1,5 +1,4 @@
-# Synthetic-noise experiment settings (paper Table: synthetic noise).
-# Inherits signal/method conventions from default.yaml.
+# Default one-seed sweep. For the ACPD Table II schedule see table_ii.yaml.
 
 datasets: [physionet2016, pascal_archive]   # reference recordings for the additive mixtures
 split: eval

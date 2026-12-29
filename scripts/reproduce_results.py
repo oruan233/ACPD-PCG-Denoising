@@ -20,18 +20,29 @@ def main():
     parser.add_argument('--output-dir', default='outputs/reproduce')
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--version', choices=['adaptive', 'fixed'], default='adaptive')
+    parser.add_argument('--table-ii', action='store_true',
+                        help='Use the archived ACPD Table II scenario labels and three seeds on your records')
     args = parser.parse_args()
+    if args.table_ii and (args.experiment == 'ablation' or args.version != 'adaptive'):
+        parser.error('--table-ii requires the adaptive version and synthetic_noise or real_noise')
     with (ROOT / 'configs' / f'{args.experiment}.yaml').open(encoding='utf-8') as stream:
         config = yaml.safe_load(stream)
-    noise = config['noise']
     real = args.experiment == 'real_noise'
     if real and not args.noise_manifest:
         parser.error('real_noise requires --noise-manifest; see docs/REPRODUCIBILITY.md')
-    types = ['real_' + category for category in noise['categories']] if real else noise['types']
-    evaluate(args.data_root, args.output_dir, build_scenarios(types, noise['input_snr_db']),
+    if args.table_ii:
+        with (ROOT / 'configs' / 'table_ii.yaml').open(encoding='utf-8') as stream:
+            schedule = yaml.safe_load(stream)
+        scenarios, seeds = schedule[args.experiment], schedule['seeds']
+    else:
+        noise = config['noise']
+        types = ['real_' + category for category in noise['categories']] if real else noise['types']
+        scenarios = build_scenarios(types, noise['input_snr_db'])
+        seeds = config.get('seeds')
+    evaluate(args.data_root, args.output_dir, scenarios,
              config['seed'], config['min_duration_sec'], args.limit, version=args.version,
              noise_manifest=args.noise_manifest if real else None,
-             record_manifest=args.record_manifest, seeds=config.get('seeds'),
+             record_manifest=args.record_manifest, seeds=seeds,
              ablation=args.experiment == 'ablation')
 
 

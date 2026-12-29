@@ -1,6 +1,6 @@
-# Real recorded-noise experiment settings (paper Table: real recorded noise).
+# Default one-seed sweep. For the ACPD Table II schedule see table_ii.yaml.
 # External noise is independent of the heart sounds and only added to build the
-# additive mixtures. Inherits signal/method conventions from default.yaml.
+# additive mixtures.
 
 datasets: [physionet2016, pascal_archive]   # reference recordings for the additive mixtures
 split: eval

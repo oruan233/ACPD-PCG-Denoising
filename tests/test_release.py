@@ -90,6 +90,38 @@ class ReleaseTests(unittest.TestCase):
         with (out / 'run_summary.json').open(encoding='utf-8') as stream:
             self.assertEqual(json.load(stream)['failures'], 0)
 
+    def test_table_ii_schedules(self):
+        # Reuse one generated clip for all five labels to test the dispatcher.
+        manifest = self.folder / 'categories.csv'
+        categories = ['ambient', 'speech', 'cough', 'crumpling', 'lung_respiratory']
+        with manifest.open('w', encoding='utf-8', newline='') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(['noise_id', 'noise_category', 'path', 'usable'])
+            writer.writerows((name, name, 'noise.wav', 1) for name in categories)
+        synthetic = {f'{noise}_{db}db' for noise in ('awgn', 'apgn') for db in (-6, -3, 0, 3, 6)}
+        synthetic.update({'pink_-6db', 'pink_-3db', 'pink_0db'})
+        real = {f'real_{name}_0db' for name in categories}
+        real.update({'real_lung_respiratory_-6db', 'real_lung_respiratory_6db'})
+        for experiment, scenarios, extra in [
+            ('synthetic_noise', synthetic, []),
+            ('real_noise', real, ['--noise-manifest', str(manifest)]),
+        ]:
+            with self.subTest(experiment=experiment):
+                out = self.folder / ('table_ii_' + experiment)
+                self.command('scripts/reproduce_results.py', '--experiment', experiment,
+                             '--table-ii', '--data-root', str(self.references),
+                             '--output-dir', str(out), *extra)
+                with (out / 'per_record_metrics.csv').open(encoding='utf-8-sig') as stream:
+                    rows = list(csv.DictReader(stream))
+                expected = {(s, seed) for s in scenarios for seed in (20260515, 20260516, 20260517)}
+                self.assertCountEqual([(r['scenario'], int(r['seed'])) for r in rows], expected)
+                self.assertEqual({r['version'] for r in rows}, {'adaptive'})
+                with (out / 'overall_metrics.csv').open(encoding='utf-8-sig') as stream:
+                    overall, = csv.DictReader(stream)
+                self.assertEqual(int(overall['n_records']), 1)
+                self.assertAlmostEqual(float(overall['snr_improvement_db']),
+                                       np.mean([float(r['snr_improvement_db']) for r in rows]))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,61 @@
+noise_family,input_snr_db,method,delta_snr_db_mean
+AWGN,-6,ACPD (ours),10.435
+AWGN,-3,ACPD (ours),8.615
+AWGN,0,ACPD (ours),6.836
+AWGN,3,ACPD (ours),5.098
+AWGN,6,ACPD (ours),3.268
+APGN,-6,ACPD (ours),10.613
+APGN,-3,ACPD (ours),8.966
+APGN,0,ACPD (ours),7.304
+APGN,3,ACPD (ours),5.587
+APGN,6,ACPD (ours),3.698
+AWGN,-6,SS-hybrid,10.481
+AWGN,-3,SS-hybrid,9.45
+AWGN,0,SS-hybrid,8.243
+AWGN,3,SS-hybrid,6.814
+AWGN,6,SS-hybrid,5.154
+APGN,-6,SS-hybrid,4.847
+APGN,-3,SS-hybrid,4.207
+APGN,0,SS-hybrid,3.611
+APGN,3,SS-hybrid,3.074
+APGN,6,SS-hybrid,2.417
+AWGN,-6,LU-Net,9.725
+AWGN,-3,LU-Net,8.619
+AWGN,0,LU-Net,6.993
+AWGN,3,LU-Net,4.755
+AWGN,6,LU-Net,2.04
+APGN,-6,LU-Net,9.709
+APGN,-3,LU-Net,8.508
+APGN,0,LU-Net,6.695
+APGN,3,LU-Net,4.374
+APGN,6,LU-Net,1.701
+AWGN,-6,T-BiLSTM,7.75
+AWGN,-3,T-BiLSTM,5.333
+AWGN,0,T-BiLSTM,2.647
+AWGN,3,T-BiLSTM,-0.206
+AWGN,6,T-BiLSTM,-3.146
+APGN,-6,T-BiLSTM,7.694
+APGN,-3,T-BiLSTM,5.261
+APGN,0,T-BiLSTM,2.59
+APGN,3,T-BiLSTM,-0.241
+APGN,6,T-BiLSTM,-3.164
+AWGN,-6,Wavelet threshold,7.779
+AWGN,-3,Wavelet threshold,6.172
+AWGN,0,Wavelet threshold,4.634
+AWGN,3,Wavelet threshold,3.177
+AWGN,6,Wavelet threshold,1.803
+APGN,-6,Wavelet threshold,1.366
+APGN,-3,Wavelet threshold,1.199
+APGN,0,Wavelet threshold,0.994
+APGN,3,Wavelet threshold,0.754
+APGN,6,Wavelet threshold,0.478
+AWGN,-6,Adaptive filter,7.26
+AWGN,-3,Adaptive filter,4.616
+AWGN,0,Adaptive filter,1.952
+AWGN,3,Adaptive filter,-0.745
+AWGN,6,Adaptive filter,-3.485
+APGN,-6,Adaptive filter,7.545
+APGN,-3,Adaptive filter,5.089
+APGN,0,Adaptive filter,2.462
+APGN,3,Adaptive filter,-0.283
+APGN,6,Adaptive filter,-3.102
