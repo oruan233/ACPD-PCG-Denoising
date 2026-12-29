@@ -73,7 +73,7 @@ def _robust_z(x):
     return (x - med) / (1.4826 * mad)
 
 
-def _phase_scores(matrix, score_smooth_bins=7):
+def _phase_scores(matrix, score_smooth_bins=9):
     abs_x = np.abs(matrix)
     phase_energy = np.median(abs_x, axis=0)
     global_floor = np.median(abs_x) + 1e-12
@@ -94,9 +94,14 @@ def _phase_scores(matrix, score_smooth_bins=7):
     else:
         ck = np.ones(matrix.shape[1], dtype=float)
 
-    score = np.log1p(np.maximum(energy_ratio - 1.0, 0.0)) * (0.35 + 0.65 * hit_ratio)
-    score *= 0.5 + 0.5 * np.clip(coherence, 0.0, 1.0)
-    score *= 0.5 + 0.5 * np.tanh(ck / 3.0)
+    u_e = np.log1p(np.maximum(energy_ratio - 1.0, 0.0))
+    u_k = np.tanh(ck)
+    score = (
+        _robust_z(u_e)
+        + _robust_z(coherence)
+        + _robust_z(hit_ratio)
+        + _robust_z(u_k)
+    ) / 4.0
     score = _smooth_1d(score, score_smooth_bins)
     return score, {
         "energy_ratio_mean": float(np.mean(energy_ratio)),
